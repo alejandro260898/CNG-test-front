@@ -97,9 +97,13 @@
             @if (producto.proveedores && producto.proveedores.length > 0) {
               <div class="proveedores-seccion">
                 <span class="etiqueta-proveedores">Proveedores:</span>
-                <div class="chips-fila">
+                <div class="chips-fila" [class.chips-fila--unico]="producto.proveedores.length === 1">
                   @for (prov of proveedoresVisibles(producto.proveedores); track prov.id) {
-                    <span class="chip chip-azul" [title]="prov.nombre">
+                    <span
+                      class="chip chip-azul"
+                      [class.chip-azul--completo]="producto.proveedores.length === 1"
+                      [title]="prov.nombre"
+                    >
                       {{ producto.proveedores.length === 1 ? prov.nombre : truncarNombreProveedor(prov.nombre) }}
                     </span>
                   }
