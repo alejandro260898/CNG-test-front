@@ -1,44 +1,42 @@
-import { Component, inject } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
-import { TableModule } from 'primeng/table';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Client } from '../services/client';
-import { Router } from '@angular/router';
+
+interface Usuario {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+}
 
 @Component({
   selector: 'app-clients',
-  imports: [ButtonModule, TableModule],
+  imports: [CommonModule],
   templateUrl: './clients.html',
   styleUrl: './clients.scss',
 })
-export class Clients {
+export class Clients implements OnInit {
   private clientService = inject(Client);
-  private route = inject(Router);
 
-  public clients: any[] = [];
-
-  constructor() {}
+  listaUsuarios = signal<Usuario[]>([]);
+  cargando = signal(false);
 
   ngOnInit(): void {
-    this.loadClients();
+    this.cargarUsuarios();
   }
 
-  loadClients() {
+  cargarUsuarios(): void {
+    this.cargando.set(true);
     this.clientService.getClients().subscribe({
-      next: (res: any) => {
-        this.clients = res.data;
+      next: (respuesta: any) => {
+        this.listaUsuarios.set(respuesta.data || []);
+        this.cargando.set(false);
       },
-      error: (err: any) => {
-        console.error('Error fetching clients:', err);
-        this.clients = [];
+      error: (error: any) => {
+        console.error('Error al cargar usuarios:', error);
+        this.listaUsuarios.set([]);
+        this.cargando.set(false);
       },
     });
-  }
-
-  goToCountry() {
-    this.route.navigate(['/country']);
-  }
-
-  goToClients() {
-    this.route.navigate(['/clients']);
   }
 }

@@ -1,21 +1,19 @@
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
+import { Component, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+interface Pais {
+  id: number;
+  nombre: string;
+  codigo: string;
+  continente: string;
+}
 
 @Component({
   selector: 'app-countries',
-  imports: [ButtonModule],
+  imports: [CommonModule],
   templateUrl: './countries.html',
   styleUrl: './countries.scss'
 })
 export class Countries {
-  private route = inject(Router);
-  
-  goToCountry() {
-    this.route.navigate(['/country']);
-  }
-
-  goToClients() {
-    this.route.navigate(['/clients']);
-  }
+  listaPaises = signal<Pais[]>([]);
 }

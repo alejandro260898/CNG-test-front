@@ -1,0 +1,93 @@
+<!-- ===== NAVBAR — ancho completo, encima de todo ===== -->
+<header class="navbar">
+  <!-- Botón hamburguesa SIEMPRE visible, a la izquierda del logo -->
+  <button class="btn-hamburguesa" (click)="alternarSidebar()" [attr.aria-expanded]="sidebarExpandido()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <line x1="3" y1="6"  x2="21" y2="6"></line>
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </button>
+
+  <div class="navbar-logo">
+    <span class="logo-texto">CNG-Test</span>
+  </div>
+
+  <span class="navbar-separador" aria-hidden="true"></span>
+
+  <div class="navbar-seccion">
+    {{ obtenerTituloSeccion() }}
+  </div>
+</header>
+
+<!-- ===== CUERPO (sidebar + contenido) debajo del navbar ===== -->
+<div class="layout-cuerpo">
+
+  <!-- Overlay sólo en móvil cuando el sidebar está abierto -->
+  @if (sidebarExpandido() && esMovil()) {
+    <div class="sidebar-overlay" (click)="cerrarSidebarSiMovil()"></div>
+  }
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.sidebar-colapsado]="!sidebarExpandido()">
+    <nav class="sidebar-nav">
+      @for (item of elementosMenu; track item.ruta) {
+        <a
+          [routerLink]="item.ruta"
+          routerLinkActive="activo"
+          class="nav-item"
+          (click)="cerrarSidebarSiMovil()"
+        >
+          <span class="nav-icono">
+            @switch (item.icono) {
+              @case ('caja') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                  <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+              }
+              @case ('camion') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1" y="3" width="15" height="13"/>
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                  <circle cx="5.5" cy="18.5" r="2.5"/>
+                  <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+              }
+              @case ('persona') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              }
+              @case ('globo') {
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="2" y1="12" x2="22" y2="12"/>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+              }
+            }
+          </span>
+          <span class="nav-texto">{{ item.etiqueta }}</span>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <!-- Área de contenido -->
+  <main class="contenido" [class.contenido-expandido]="!sidebarExpandido()">
+    <router-outlet></router-outlet>
+  </main>
+</div>

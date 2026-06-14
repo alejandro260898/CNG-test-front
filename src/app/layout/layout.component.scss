@@ -1,0 +1,202 @@
+$navbar-alto: 64px;
+$sidebar-ancho: 240px;
+$color-panel: #16213E;      // mismo color para navbar y sidebar
+$transicion: 0.28s ease;
+
+// ============================================================
+// NAVBAR  —  ancho completo, posición fija encima de todo
+// ============================================================
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: $navbar-alto;
+  background-color: $color-panel;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 14px;
+  z-index: 300;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+
+  &-logo {
+    display: flex;
+    align-items: center;
+
+    .logo-texto {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+  }
+
+  &-seccion {
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    letter-spacing: 0.2px;
+  }
+}
+
+.navbar-separador {
+  width: 1px;
+  height: 22px;
+  background-color: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+// Botón hamburguesa — siempre visible
+.btn-hamburguesa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+}
+
+// ============================================================
+// CUERPO (sidebar + contenido) — empieza debajo del navbar
+// ============================================================
+.layout-cuerpo {
+  display: flex;
+  margin-top: $navbar-alto;
+}
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: $navbar-alto;
+  width: $sidebar-ancho;
+  height: calc(100vh - #{$navbar-alto});
+  background-color: $color-panel;
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+  transition: transform $transicion, width $transicion;
+  overflow: hidden;
+
+  // Línea separadora sutil entre navbar y sidebar (misma col.)
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+  &-colapsado {
+    transform: translateX(-100%);
+  }
+
+  &-nav {
+    flex: 1;
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+  }
+
+  // Overlay (sólo se muestra en móvil vía CSS)
+  &-overlay {
+    display: none;
+  }
+}
+
+// ============================================================
+// ÍTEMS DEL MENÚ
+// ============================================================
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 20px;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+
+  &:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  &.activo {
+    color: #ffffff;
+    background-color: var(--color-resaltado);
+
+    .nav-icono {
+      color: #ffffff;
+    }
+  }
+}
+
+.nav-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.nav-texto {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+// ============================================================
+// ÁREA DE CONTENIDO
+// ============================================================
+.contenido {
+  flex: 1;
+  margin-left: $sidebar-ancho;
+  padding: 28px;
+  background-color: #EAECF0;
+  transition: margin-left $transicion;
+
+  &-expandido {
+    margin-left: 0;
+  }
+}
+
+// ============================================================
+// RESPONSIVE — móvil ≤ 768px
+// ============================================================
+@media (max-width: 768px) {
+  .sidebar {
+    // En móvil el sidebar siempre arranca oculto; se muestra como overlay
+    transform: translateX(-100%);
+
+    &:not(.sidebar-colapsado) {
+      transform: translateX(0);
+    }
+
+    &-overlay {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.45);
+      z-index: 199;
+    }
+  }
+
+  .contenido {
+    margin-left: 0 !important;
+    padding: 16px;
+  }
+}

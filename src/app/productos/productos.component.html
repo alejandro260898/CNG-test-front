@@ -1,0 +1,415 @@
+<div class="productos-container">
+  <div class="productos-toolbar">
+    <div class="buscador">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icono-buscar">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="text"
+        class="input-busqueda"
+        placeholder="Buscar por nombre o SKU..."
+        [value]="terminoBusqueda()"
+        (input)="actualizarBusqueda($event)"
+      />
+    </div>
+
+    <div class="filtro-estado">
+      <select
+        class="input-campo select-filtro"
+        [value]="filtroEstado()"
+        (change)="actualizarFiltroEstado($event)"
+      >
+        <option value="todos">Todos los productos</option>
+        <option value="activos">Con inventario</option>
+        <option value="en_promocion">En promoción</option>
+      </select>
+    </div>
+
+    <button class="btn btn-resaltado" (click)="abrirModalCrear()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Nuevo producto
+    </button>
+  </div>
+
+  @if (cargando()) {
+    <div class="estado-carga">
+      <p>Cargando productos...</p>
+    </div>
+  } @else if (productosFiltrados().length === 0) {
+    <div class="estado-vacio">
+      <div class="mensaje-vacio-compacto">
+        <div class="mensaje-vacio-compacto-icono">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <p>No se encontraron productos</p>
+      </div>
+    </div>
+  } @else {
+    <div class="productos-grid">
+      @for (producto of productosPaginados(); track producto.id) {
+        <div class="tarjeta-producto">
+          <div class="tarjeta-contenido">
+
+            <!-- Fila superior: promoción (izq) + estado (der) -->
+            <div class="tarjeta-top">
+              <div class="tarjeta-top-izq">
+                @if (producto.es_promocion) {
+                  <span class="badge badge-promocion">PROMOCIÓN</span>
+                }
+              </div>
+              <div class="tarjeta-top-der">
+                @if (estaActivo(producto)) {
+                  <span class="badge badge-activo">ACTIVO</span>
+                } @else {
+                  <span class="badge badge-inactivo">SIN INVENTARIO</span>
+                }
+              </div>
+            </div>
+
+            <h3 class="producto-nombre">{{ producto.nombre }}</h3>
+            <p class="producto-sku">SKU: {{ producto.sku }}</p>
+            <p class="producto-precio">{{ producto.precio | currency:'MXN':'symbol':'1.2-2' }}</p>
+
+            <div class="producto-inventario">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              <span>Inventario:</span>
+              <span [class.inventario-bajo]="producto.inventario < 10">
+                {{ producto.inventario }} unidades
+              </span>
+            </div>
+
+            @if (producto.proveedores && producto.proveedores.length > 0) {
+              <div class="proveedores-seccion">
+                <span class="etiqueta-proveedores">Proveedores:</span>
+                <div class="chips-fila">
+                  @for (prov of proveedoresVisibles(producto.proveedores); track prov.id) {
+                    <span class="chip chip-azul" [title]="prov.nombre">
+                      {{ producto.proveedores.length === 1 ? prov.nombre : truncarNombreProveedor(prov.nombre) }}
+                    </span>
+                  }
+                </div>
+                @if (producto.proveedores.length > 1) {
+                  <button
+                    type="button"
+                    class="btn-ver-proveedores"
+                    (click)="abrirModalProveedores(producto.proveedores)"
+                  >
+                    Ver todo
+                  </button>
+                }
+              </div>
+            }
+
+          </div>
+
+          <div class="tarjeta-acciones">
+            <button class="btn-accion btn-accion-editar" (click)="abrirModalEditar(producto)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+              </svg>
+              Editar
+            </button>
+            <button class="btn-accion btn-accion-eliminar" (click)="abrirModalArchivar(producto)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                <rect x="1" y="3" width="22" height="5"></rect>
+                <line x1="10" y1="12" x2="14" y2="12"></line>
+              </svg>
+              Eliminar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Paginación -->
+    @if (totalPaginas() > 1 || infoPaginacion().total > 0) {
+      <div class="paginacion-footer">
+        <span class="paginacion-info">
+          Mostrando {{ infoPaginacion().inicio }} a {{ infoPaginacion().fin }} de {{ infoPaginacion().total }} productos
+        </span>
+        <div class="paginacion-controles">
+          <button
+            class="btn-pagina btn-pagina-nav"
+            [disabled]="paginaActual() === 1"
+            (click)="cambiarPagina(paginaActual() - 1)"
+          >&lsaquo;</button>
+          @for (pagina of paginasArray(); track pagina) {
+            <button
+              class="btn-pagina"
+              [class.activo]="pagina === paginaActual()"
+              (click)="cambiarPagina(pagina)"
+            >{{ pagina }}</button>
+          }
+          <button
+            class="btn-pagina btn-pagina-nav"
+            [disabled]="paginaActual() === totalPaginas()"
+            (click)="cambiarPagina(paginaActual() + 1)"
+          >&rsaquo;</button>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<!-- Modal crear/editar -->
+@if (modalAbierto()) {
+  <div class="modal-fondo" (click)="cerrarModal()">
+    <div class="modal-contenido modal-grande" (click)="$event.stopPropagation()">
+      <h2 class="modal-titulo">
+        {{ productoSeleccionado() ? 'Editar producto' : 'Nuevo producto' }}
+      </h2>
+
+      <form [formGroup]="formulario" (ngSubmit)="guardarProducto()">
+        <div class="form-grid">
+          <div class="grupo-campo">
+            <label for="sku">SKU *</label>
+            <input
+              id="sku"
+              type="text"
+              class="input-campo"
+              formControlName="sku"
+              placeholder="Código SKU"
+            />
+            @if (formulario.get('sku')?.touched && formulario.get('sku')?.errors?.['required']) {
+              <span class="error-mensaje">El SKU es obligatorio</span>
+            }
+          </div>
+
+          <div class="grupo-campo">
+            <label for="nombre">Nombre *</label>
+            <input
+              id="nombre"
+              type="text"
+              class="input-campo"
+              formControlName="nombre"
+              placeholder="Nombre del producto"
+            />
+            @if (formulario.get('nombre')?.touched && formulario.get('nombre')?.errors?.['required']) {
+              <span class="error-mensaje">El nombre es obligatorio</span>
+            }
+          </div>
+
+          <div class="grupo-campo">
+            <label for="precio">Precio *</label>
+            <input
+              id="precio"
+              type="number"
+              class="input-campo"
+              formControlName="precio"
+              placeholder="0.00"
+              step="0.01"
+              min="0"
+            />
+            @if (formulario.get('precio')?.touched && formulario.get('precio')?.errors?.['required']) {
+              <span class="error-mensaje">El precio es obligatorio</span>
+            }
+            @if (formulario.get('precio')?.touched && formulario.get('precio')?.errors?.['min']) {
+              <span class="error-mensaje">El precio no puede ser negativo</span>
+            }
+          </div>
+
+          <div class="grupo-campo">
+            <label for="inventario">Inventario</label>
+            <input
+              id="inventario"
+              type="number"
+              class="input-campo"
+              formControlName="inventario"
+              placeholder="0"
+              min="0"
+            />
+          </div>
+
+          <div class="grupo-campo">
+            <label for="fecha_inicio_promocion">Fecha inicio promoción</label>
+            <div class="input-fecha-contenedor" (click)="abrirCalendario($event)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" class="icono-calendario">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <input
+                id="fecha_inicio_promocion"
+                type="date"
+                class="input-campo input-fecha"
+                formControlName="fecha_inicio_promocion"
+                (click)="$event.stopPropagation()"
+              />
+            </div>
+          </div>
+
+          <div class="grupo-campo grupo-checkbox">
+            <span class="grupo-checkbox-espacio" aria-hidden="true"></span>
+            <label class="checkbox-label checkbox-elegante">
+              <input type="checkbox" formControlName="es_promocion" />
+              <span class="checkbox-caja"></span>
+              <span>Producto en promoción</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grupo-campo">
+          <label>Proveedores</label>
+
+          <!-- Chips de seleccionados -->
+          @if (proveedoresSeleccionados().length > 0) {
+            <div class="chips-seleccionados">
+              @for (id of proveedoresSeleccionados(); track id) {
+                <span class="chip-seleccionado">
+                  {{ nombreProveedor(id) }}
+                  <button type="button" class="chip-quitar" (click)="alternarProveedor(id)" title="Quitar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2.5"
+                         stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                </span>
+              }
+            </div>
+          }
+
+          <!-- Buscador con dropdown flotante -->
+          <div class="buscador-proveedor-wrapper">
+            <div class="buscador-proveedor">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" class="icono-buscar-prov">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                class="input-buscar-prov"
+                placeholder="Buscar proveedor por nombre..."
+                [value]="busquedaProveedor()"
+                (input)="actualizarBusquedaProveedor($event)"
+                (focus)="activarBusquedaProveedor($event)"
+                (blur)="desactivarBusquedaProveedor()"
+              />
+            </div>
+
+            @if (mostrarDropdownProveedores()) {
+              <div class="dropdown-proveedores"
+                   [style.top]="dropdownStyle().top"
+                   [style.left]="dropdownStyle().left"
+                   [style.width]="dropdownStyle().width"
+                   (mousedown)="$event.preventDefault()">
+                @for (proveedor of proveedoresFiltradosModal(); track proveedor.id) {
+                  <div
+                    class="item-proveedor-select"
+                    [class.item-seleccionado]="estaProveedorSeleccionado(proveedor.id)"
+                    [class.item-deshabilitado]="estaProveedorSeleccionado(proveedor.id)"
+                    (click)="seleccionarProveedorDropdown(proveedor.id)"
+                  >
+                    <span class="item-check">
+                      @if (estaProveedorSeleccionado(proveedor.id)) {
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="3"
+                             stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                      }
+                    </span>
+                    <span>{{ proveedor.nombre }}</span>
+                  </div>
+                } @empty {
+                  <p class="lista-vacia-prov">No se encontraron proveedores</p>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="modal-acciones">
+          <button type="button" class="btn btn-secundario" (click)="cerrarModal()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-resaltado">
+            {{ productoSeleccionado() ? 'Actualizar' : 'Crear' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Modal confirmar archivar -->
+@if (modalArchivarAbierto()) {
+  <div class="modal-fondo" (click)="cerrarModalArchivar()">
+    <div class="modal-confirmacion" (click)="$event.stopPropagation()">
+      <div class="modal-confirmacion-icono modal-confirmacion-icono--peligro">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="21 8 21 21 3 21 3 8"></polyline>
+          <rect x="1" y="3" width="22" height="5"></rect>
+          <line x1="10" y1="12" x2="14" y2="12"></line>
+        </svg>
+      </div>
+      <h3 class="modal-confirmacion-titulo">¿Archivar producto?</h3>
+      <p class="modal-confirmacion-descripcion">
+        Estás a punto de archivar <strong>{{ productoParaArchivar()?.nombre }}</strong>.
+        El registro se conservará en el sistema.
+      </p>
+      <div class="modal-acciones">
+        <button type="button" class="btn btn-secundario" (click)="cerrarModalArchivar()">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-peligro" (click)="confirmarArchivar()">
+          Sí, archivar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal lista de proveedores -->
+@if (modalProveedoresAbierto()) {
+  <div class="modal-fondo" (click)="cerrarModalProveedores()">
+    <div class="modal-contenido modal-proveedores" (click)="$event.stopPropagation()">
+      <h2 class="modal-titulo">Proveedores del producto</h2>
+      <ul class="proveedores-modal-lista">
+        @for (prov of proveedoresDelModal(); track prov.id) {
+          <li class="proveedor-modal-item">
+            <div class="proveedor-modal-avatar">
+              {{ prov.nombre.charAt(0).toUpperCase() }}
+            </div>
+            <span>{{ prov.nombre }}</span>
+          </li>
+        }
+      </ul>
+      <div class="modal-acciones">
+        <button type="button" class="btn btn-secundario" (click)="cerrarModalProveedores()">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+}

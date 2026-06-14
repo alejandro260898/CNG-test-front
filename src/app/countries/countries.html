@@ -1,4 +1,71 @@
-<div>
-    <p-button (click)="goToClients()" label="Usuarios" />
-    <p-button (click)="goToCountry()" label="Paises" />
+<div class="pagina-contenedor">
+  <div class="tabla-container">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Id</th>
+          <th>Nombre</th>
+          <th>Código</th>
+          <th>Continente</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (pais of listaPaises(); track pais.id) {
+          <tr>
+            <td>{{ pais.id }}</td>
+            <td class="celda-nombre">{{ pais.nombre }}</td>
+            <td>{{ pais.codigo }}</td>
+            <td>{{ pais.continente }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="celda-vacia">
+              <div class="mensaje-vacio-compacto">
+                <div class="mensaje-vacio-compacto-icono">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                       fill="none" stroke="currentColor" stroke-width="1.5"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                </div>
+                <p>Sin países registrados</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tarjetas-movil">
+    @for (pais of listaPaises(); track pais.id) {
+      <div class="tarjeta-registro">
+        <div class="tarjeta-cabecera">
+          <h3 class="tarjeta-nombre">{{ pais.nombre }}</h3>
+        </div>
+        <div class="tarjeta-info">
+          <p><strong>Id:</strong> {{ pais.id }}</p>
+          <p><strong>Código:</strong> {{ pais.codigo }}</p>
+          <p><strong>Continente:</strong> {{ pais.continente }}</p>
+        </div>
+      </div>
+    } @empty {
+      <div class="estado-vacio-movil">
+        <div class="mensaje-vacio-compacto">
+          <div class="mensaje-vacio-compacto-icono">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </div>
+          <p>Sin países registrados</p>
+        </div>
+      </div>
+    }
+  </div>
 </div>
